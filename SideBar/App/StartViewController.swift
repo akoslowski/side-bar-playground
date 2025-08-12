@@ -98,11 +98,6 @@ final class StartViewController: UIViewController {
             transitionToggle.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             transitionToggle.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor),
         ])
-
-        // step 2:
-        sideBarTransition.addPresentingGesture(on: view) { [weak self] in
-            self?.showSideBar()
-        }
     }
 
     func showSideBar() {
