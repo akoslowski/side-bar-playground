@@ -3,7 +3,6 @@ import UIKit
 class SideBarPresentationController: UIPresentationController {
 
     private let dismissTransition: SideBarDismissTransition
-    private let dismissingPan: (UIPanGestureRecognizer) -> Void
     private lazy var dimmingView = DimmingView()
     private lazy var dismissButton: UIButton = {
         let button = UIButton(
@@ -18,16 +17,10 @@ class SideBarPresentationController: UIPresentationController {
     init(
         presentedViewController: UIViewController,
         presenting: UIViewController?,
-        dismissTransition: SideBarDismissTransition,
-        dismissingPan: @escaping (UIPanGestureRecognizer) -> Void
+        dismissTransition: SideBarDismissTransition
     ) {
         self.dismissTransition = dismissTransition
-        self.dismissingPan = dismissingPan
         super.init(presentedViewController: presentedViewController, presenting: presenting)
-    }
-
-    @objc private func handleDismissingPan(_ gesture: UIPanGestureRecognizer) {
-        dismissingPan(gesture)
     }
 
     override func presentationTransitionWillBegin() {
@@ -57,9 +50,6 @@ class SideBarPresentationController: UIPresentationController {
             dismissButton.topAnchor.constraint(equalTo: containerView.topAnchor),
             dismissButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
         ])
-
-        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handleDismissingPan))
-        dismissButton.addGestureRecognizer(panGesture)
 
         dimmingView.alpha = 0.0
         presentedViewController.transitionCoordinator?.animate { [weak self] _ in

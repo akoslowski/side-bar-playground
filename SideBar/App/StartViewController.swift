@@ -71,16 +71,40 @@ final class StartViewController: UIViewController {
         return label
     }()
 
+    lazy var imageView: UIImageView = {
+        var imageView = UIImageView(
+            image: UIImage(systemName: "line.3.horizontal")
+        )
+        imageView.contentMode = .scaleAspectFit
+        
+        return imageView
+    }()
+    
+    lazy var menuButton: UIBarButtonItem = {
+        let button = UIButton(type: .custom, primaryAction: .init(handler: { [unowned self] action in
+            sideBarButtonTapped(sender: action)
+        }))
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(imageView)
+
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            button.heightAnchor.constraint(equalToConstant: 36),
+            imageView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            imageView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+        ])
+
+        button.accessibilityLabel = "Open menu"
+        button.accessibilityTraits.insert(.button)
+        
+        return UIBarButtonItem(customView: button)
+    }()
+
     override func viewDidLoad() {
         super.viewDidLoad()
         logger.log("\(Self.self):\(#function)")
 
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "line.3.horizontal"),
-            style: .plain,
-            target: self,
-            action: #selector(sideBarButtonTapped)
-        )
+        navigationItem.leftBarButtonItem = menuButton
 
         view.backgroundColor = .init(resource: .defaultBackground)
         title = "Start"
@@ -98,11 +122,6 @@ final class StartViewController: UIViewController {
             transitionToggle.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             transitionToggle.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor),
         ])
-
-        // step 2:
-        sideBarTransition.addPresentingGesture(on: view) { [weak self] in
-            self?.showSideBar()
-        }
     }
 
     func showSideBar() {
@@ -114,6 +133,14 @@ final class StartViewController: UIViewController {
         if isSideBarTransitionEnabled {
             sideBarViewController.transitioningDelegate = sideBarTransition
             sideBarViewController.modalPresentationStyle = .custom
+        } else {
+            sideBarViewController.preferredTransition = .zoom( sourceViewProvider: { [unowned self] _ in
+                if sideBarViewController.isBeingDismissed {
+                    nil // imageView is not in view hierarchy anymore
+                } else {
+                    imageView
+                }
+            })
         }
 
         present(sideBarViewController, animated: true)
